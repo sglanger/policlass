@@ -31,11 +31,15 @@ else
         echo $vmtype
         host="172.17.0.1"
 fi
-ROOT=$(pwd)
 
-image="policlass"
+orginal=$(pwd)
+cd ..
+ROOT=$(pwd)
+cd $original
+
+image="local-classifier"
 #instance=$(sudo docker inspect --format '{{ .Author }}' $image)
-instance="political-classifier"
+instance="classifier"
 srvc=$instance
 
 case "$1" in
@@ -77,20 +81,24 @@ case "$1" in
 	;;
 
 	start)
-		sudo docker run --rm -e ANTHROPIC_API_KEY=sk-ant-... $image
+		#sudo docker run --rm -e ANTHROPIC_API_KEY=sk-ant-... $image
+		sudo docker run -d --name $instance --network llmnet \
+  			-v "$ROOT/data:/data" \
+  			$image \
+  			--input /data/posts.jsonl --output /data/results.jsonl 
 	;;
 
-	start_p)
+	start_t)
 		sudo docker rm -f $instance
 		# here we launch DOcker w/out the --net="host" tag , but then no ports are exposed including 104
 		# so we expose them one at a time with -p switches on the container address
 		host=$(sudo docker inspect --format '{{ .NetworkSettings.IPAddress }}' $instance)
 		# the trick is to know the IP before the docker is created, and yes it is a trick
-		sudo docker run --rm \
-  			-e ANTHROPIC_API_KEY=sk-ant-... \
-  			-v "$(pwd)/data:/data" \
+		# -e ANTHROPIC_API_KEY=sk-ant-... \
+		sudo docker run --rm --network llmnet \
+  			-v "$ROOT/data:/data" \
   			$image \
-  			--input posts.csv --text-col text --id-col post_id --output results.csv
+  			--input /data/posts.jsonl --output /data/results.jsonl --limit 20
 
 		sleep 3
 		$0 status
