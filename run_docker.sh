@@ -98,7 +98,7 @@ case "$1" in
 		sudo docker run --rm --network llmnet \
   			-v "$ROOT/data:/data" \
   			$image \
-  			--input /data/posts.jsonl --output /data/results.jsonl --limit 20
+  			--input /data/posts.jsonl --output /data/results.jsonl 
 
 		sleep 3
 		$0 status
