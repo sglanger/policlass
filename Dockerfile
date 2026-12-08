@@ -10,7 +10,7 @@ COPY requirements.txt .
 RUN pip install -r requirements.txt
 
 #COPY political_post_classifier.py .
-COPY local_classifier.py .
+COPY local_classifier.py score_party.py .
 
 # Run as non-root; /data is where input/output files are mounted
 RUN useradd --create-home appuser && mkdir /data && chown appuser /data
